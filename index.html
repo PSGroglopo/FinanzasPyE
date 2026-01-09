@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Master v49</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+        body { background-color: #f1f5f9; font-family: 'Inter', sans-serif; }
+        .app-card { max-width: 450px; margin: 0 auto; background: white; min-height: 100vh; box-shadow: 0 0 50px rgba(0,0,0,0.05); }
+        .bar-container { background: #f1f5f9; border-radius: 999px; height: 10px; overflow: hidden; }
+        .bar-fill { height: 100%; transition: width 0.8s ease; }
+        .fill-nec { background: #4f46e5; }
+        .fill-des { background: #0ea5e9; }
+        .fill-aho { background: #10b981; }
+        .item-borrado { opacity: 0.4; text-decoration: line-through; border-left: 4px solid #ef4444 !important; background: #fff1f2 !important; }
+        select, input { border: 1px solid #e2e8f0 !important; height: 45px; }
+        /* Gráfico de torta simple */
+        .pie { width: 120px; height: 120px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+    <div class="app-card flex flex-col">
+        
+        <div class="bg-slate-900 p-8 text-white w-full">
+            <div class="flex justify-between items-center mb-6">
+                <select id="selector-mes" class="bg-transparent text-lg font-black uppercase outline-none cursor-pointer border-none"></select>
+                <span class="text-[9px] font-black text-slate-500 tracking-[0.3em]">V49-STATS</span>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-white/5 p-4 rounded-2xl border border-white/10">
+                    <span class="text-[9px] uppercase font-bold text-slate-400 block mb-1 tracking-tighter">🏦 Banco</span>
+                    <span id="txt-banco" class="text-xl font-bold text-emerald-400">$ 0</span>
+                </div>
+                <div class="bg-white/5 p-4 rounded-2xl border border-white/10 text-right">
+                    <span class="text-[9px] uppercase font-bold text-slate-400 block mb-1 tracking-tighter">💵 Efectivo</span>
+                    <span id="txt-efectivo" class="text-xl font-bold text-emerald-400">$ 0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 space-y-8 flex-1">
+            
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between text-[10px] mb-1.5 font-black uppercase text-slate-500">
+                        <span>Necesidades</span>
+                        <span id="txt-disp-nec" class="text-indigo-600">$0</span>
+                    </div>
+                    <div class="bar-container"><div id="bar-nec" class="bar-fill fill-nec"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-[10px] mb-1.5 font-black uppercase text-slate-500">
+                        <span>Deseos</span>
+                        <span id="txt-disp-des" class="text-sky-500">$0</span>
+                    </div>
+                    <div class="bar-container"><div id="bar-des" class="bar-fill fill-des"></div></div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-[10px] mb-1.5 font-black uppercase text-slate-500">
+                        <span>Ahorro</span>
+                        <span id="num-aho" class="text-emerald-600">$0</span>
+                    </div>
+                    <div class="bar-container"><div id="bar-aho" class="bar-fill fill-aho"></div></div>
+                </div>
+            </div>
+
+            <div id="stats-panel" class="bg-slate-50 rounded-[2rem] p-6 border border-slate-100">
+                <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 text-center">Gasto Real del Mes</h3>
+                <div class="flex items-center justify-around gap-4">
+                    <div id="pie-chart" class="pie" style="background: conic-gradient(#4f46e5 0% 33%, #0ea5e9 33% 66%, #10b981 66% 100%);"></div>
+                    <div class="space-y-2">
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-indigo-600"></div>
+                            <span id="stat-nec" class="text-[11px] font-bold text-slate-700">Nec: $0</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-sky-500"></div>
+                            <span id="stat-des" class="text-[11px] font-bold text-slate-700">Des: $0</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-3 h-3 rounded-full bg-emerald-500"></div>
+                            <span id="stat-aho" class="text-[11px] font-bold text-slate-700">Aho: $0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <div class="grid grid-cols-12 gap-2">
+                    <input type="number" id="ing-monto" placeholder="Monto $" class="col-span-4 p-3 rounded-xl font-bold text-sm">
+                    <select id="ing-destino" class="col-span-6 p-2 rounded-xl text-[10px] font-black uppercase">
+                        <option value="banco">🏦 Banco</option>
+                        <option value="efectivo">💵 Efectivo</option>
+                        <option value="aho_banco">💎 Ahorro Banco</option>
+                        <option value="aho_efectivo">💎 Ahorro Efectivo</option>
+                    </select>
+                    <button onclick="registrarIngreso()" class="col-span-2 bg-emerald-600 text-white rounded-xl font-black text-xl">+</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-[2rem] border border-slate-200 shadow-sm space-y-3">
+                <input type="text" id="gas-desc" placeholder="¿En qué gastaste?" class="w-full p-3 rounded-xl text-sm font-medium">
+                <div class="grid grid-cols-2 gap-2">
+                    <input type="number" id="gas-monto" placeholder="Monto $" class="p-3 rounded-xl font-bold">
+                    <select id="gas-cat" class="p-3 rounded-xl text-[10px] font-black uppercase">
+                        <option value="nec">Necesidad</option>
+                        <option value="des">Deseo</option>
+                        <option value="aho">Ahorro</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-12 gap-2">
+                    <select id="gas-via" class="col-span-8 p-3 rounded-xl text-[10px] font-black uppercase">
+                        <option value="banco">🏦 Pagar con Banco</option>
+                        <option value="efectivo">💵 Pagar con Efectivo</option>
+                    </select>
+                    <button onclick="registrarGasto()" class="col-span-4 bg-slate-900 text-white rounded-xl text-[10px] font-black uppercase">Confirmar</button>
+                </div>
+            </div>
+
+            <div class="space-y-3 pb-10">
+                <h3 class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Movimientos</h3>
+                <div id="lista-movimientos" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, setDoc, updateDoc, increment, getDoc, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyBEYOsUK1P-5LSNsk8jP8IJqOQ3AN3Ira0",
+  authDomain: "finanzaspye-2a55d.firebaseapp.com",
+  projectId: "finanzaspye-2a55d",
+  storageBucket: "finanzaspye-2a55d.firebasestorage.app",
+  messagingSenderId: "177836660748",
+  appId: "1:177836660748:web:43ce304696e6b5da31b629" };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let userName = localStorage.getItem('user_name') || prompt("Nombre:");
+        localStorage.setItem('user_name', userName);
+
+        let curMesId = `${(new Date().getMonth() + 1).toString().padStart(2, '0')}-${new Date().getFullYear()}`;
+        let u1, u2, sB = 0, sE = 0, totalIng = 0, extraAhorro = 0, lista = [];
+
+        async function cargarMes(id) {
+            curMesId = id;
+            if(u1) u1(); if(u2) u2();
+            const refActual = doc(db, "meses", id);
+            const snap = await getDoc(refActual);
+            if(!snap.exists()) await setDoc(refActual, { banco:0, efectivo:0, total_ingresos:0, extra_ahorro:0 });
+
+            u1 = onSnapshot(refActual, (s) => {
+                const d = s.data() || {banco:0, efectivo:0, total_ingresos:0, extra_ahorro:0};
+                sB = d.banco; sE = d.efectivo; totalIng = d.total_ingresos; extraAhorro = d.extra_ahorro || 0;
+                actualizarPantalla();
+            });
+
+            u2 = onSnapshot(query(collection(db, "meses", id, "gastos"), orderBy("timestamp", "desc")), (s) => {
+                lista = []; s.forEach(doc => lista.push({...doc.data(), id: doc.id}));
+                actualizarPantalla();
+            });
+        }
+
+        window.registrarIngreso = async () => {
+            const m = parseFloat(document.getElementById('ing-monto').value);
+            const d = document.getElementById('ing-destino').value;
+            if(!m || m <= 0) return;
+            let upd = {};
+            if(d.includes('banco')) upd.banco = increment(m); else upd.efectivo = increment(m);
+            if(d.includes('aho')) upd.extra_ahorro = increment(m); else upd.total_ingresos = increment(m);
+            await updateDoc(doc(db, "meses", curMesId), upd);
+            await addDoc(collection(db, "meses", curMesId, "gastos"), { desc: `Ingreso`, monto: m, cat: 'ing', via: d, user: userName, borrado: false, timestamp: Date.now() });
+            document.getElementById('ing-monto').value = '';
+        };
+
+        window.registrarGasto = async () => {
+            const desc = document.getElementById('gas-desc').value, m = parseFloat(document.getElementById('gas-monto').value), cat = document.getElementById('gas-cat').value, via = document.getElementById('gas-via').value;
+            if(!desc || !m || m <= 0) return;
+            if(m > (via === 'banco' ? sB : sE)) return alert("Saldo insuficiente");
+            await updateDoc(doc(db, "meses", curMesId), { [via]: increment(-m) });
+            await addDoc(collection(db, "meses", curMesId, "gastos"), { desc, monto: m, cat, via, user: userName, borrado: false, timestamp: Date.now() });
+            document.getElementById('gas-desc').value = ''; document.getElementById('gas-monto').value = '';
+        };
+
+        window.borrarMovimiento = async (id, monto, via, cat) => {
+            if(!confirm("¿Borrar?")) return;
+            const refMes = doc(db, "meses", curMesId);
+            if(cat === 'ing') {
+                let upd = { total_ingresos: via.includes('aho') ? increment(0) : increment(-monto), extra_ahorro: via.includes('aho') ? increment(-monto) : increment(0) };
+                upd[via.replace('aho_', '')] = increment(-monto);
+                await updateDoc(refMes, upd);
+            } else {
+                await updateDoc(refMes, { [via]: increment(monto) });
+            }
+            await updateDoc(doc(db, "meses", curMesId, "gastos", id), { borrado: true, borradoPor: userName });
+        };
+
+        function actualizarPantalla() {
+            document.getElementById('txt-banco').innerText = `$${sB.toLocaleString()}`;
+            document.getElementById('txt-efectivo').innerText = `$${sE.toLocaleString()}`;
+            
+            let gN = 0, gD = 0, gA = 0;
+            document.getElementById('lista-movimientos').innerHTML = lista.map(g => {
+                if(!g.borrado && g.cat !== 'ing') {
+                    if(g.cat==='nec') gN+=g.monto; else if(g.cat==='des') gD+=g.monto; else if(g.cat==='aho') gA+=g.monto;
+                }
+                const color = g.cat === 'nec' ? 'indigo' : g.cat === 'des' ? 'sky' : 'emerald';
+                return `<div class="p-4 bg-white rounded-2xl border border-slate-100 flex justify-between items-center ${g.borrado?'item-borrado':''}">
+                    <div class="flex-1 space-y-1">
+                        <div class="flex items-center gap-2"><span class="text-[10px] font-black uppercase text-slate-800">${g.desc}</span>
+                        <span class="text-[7px] font-bold uppercase px-1.5 py-0.5 rounded bg-${color}-100 text-${color}-600">${g.cat}</span></div>
+                        <div class="text-[8px] font-bold text-slate-400 uppercase">Hecho por: ${g.user} ${g.borrado ? `<span class="text-red-600 font-black ml-1">| BORRADO POR: ${g.borradoPor}</span>` : `| ${g.via}`}</div>
+                    </div>
+                    <div class="flex items-center gap-4"><span class="text-xs font-black ${g.cat==='ing'?'text-emerald-600':'text-slate-900'}">$${g.monto.toLocaleString()}</span>
+                    ${!g.borrado ? `<button onclick="borrarMovimiento('${g.id}', ${g.monto}, '${g.via}', '${g.cat}')" class="opacity-20 hover:opacity-100">🗑️</button>` : ''}</div>
+                </div>`;
+            }).join('');
+
+            // Estadísticas en Torta y Montos
+            document.getElementById('stat-nec').innerText = `Nec: $${gN.toLocaleString()}`;
+            document.getElementById('stat-des').innerText = `Des: $${gD.toLocaleString()}`;
+            document.getElementById('stat-aho').innerText = `Aho: $${gA.toLocaleString()}`;
+            
+            const totalGasto = gN + gD + gA;
+            if(totalGasto > 0) {
+                const pN = (gN / totalGasto) * 100, pD = (gD / totalGasto) * 100, pA = (gA / totalGasto) * 100;
+                document.getElementById('pie-chart').style.background = `conic-gradient(#4f46e5 0% ${pN}%, #0ea5e9 ${pN}% ${pN+pD}%, #10b981 ${pN+pD}% 100%)`;
+            }
+
+            // Lógica de Barras Disponibilidad
+            const tN = totalIng * 0.5, tD = totalIng * 0.3, tA = (totalIng * 0.2) + extraAhorro;
+            const cap = sB + sE;
+            let rN = Math.max(0, tN - gN), rD = Math.max(0, tD - gD), rA = Math.max(0, tA - gA);
+            let eN = Math.max(0, gN - tN), eD = Math.max(0, gD - tD);
+            let p1 = Math.min(eN, rD); rD -= p1; eN -= p1; let p2 = Math.min(eN, rA); rA -= p2;
+            let p3 = Math.min(eD, rN); rN -= p3; eD -= p3; let p4 = Math.min(eD, rA); rA -= p4;
+            const dN = Math.min(rN, cap), dD = Math.min(rD, Math.max(0, cap-dN)), dA = Math.min(rA, Math.max(0, cap-dN-dD));
+
+            document.getElementById('txt-disp-nec').innerText = `$${dN.toLocaleString()}`;
+            document.getElementById('txt-disp-des').innerText = `$${dD.toLocaleString()}`;
+            document.getElementById('num-aho').innerText = `$${dA.toLocaleString()}`;
+            
+            const upd = (id, actual, tope) => document.getElementById(id).style.width = (tope > 0 ? Math.min(100, (actual / tope) * 100) : (actual > 0 ? 100 : 0)) + "%";
+            upd('bar-nec', dN, tN); upd('bar-des', dD, tD); upd('bar-aho', dA, tA);
+        }
+
+        const sel = document.getElementById('selector-mes');
+        for(let i=-1; i<4; i++){
+            let d = new Date(); d.setMonth(d.getMonth() - i);
+            let id = `${(d.getMonth() + 1).toString().padStart(2, '0')}-${d.getFullYear()}`;
+            sel.innerHTML += `<option value="${id}">${d.toLocaleDateString('es-ES', {month:'long', year:'numeric'})}</option>`;
+        }
+        sel.value = curMesId; sel.onchange = (e) => cargarMes(e.target.value); cargarMes(curMesId);
+    </script>
+</body>
+</html>
